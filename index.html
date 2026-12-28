@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
+<title>Schotresten Oefenen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<header>
+  <h1 data-t="app"></h1>
+  <nav id="modes">
+    <button type="button" data-mode="P" data-t="modeP"></button>
+    <button type="button" data-mode="S" data-t="modeS"></button>
+    <button type="button" data-mode="C" data-t="modeC"></button>
+  </nav>
+  <fieldset id="levels"><legend data-t="level"></legend>
+    <label><input type="radio" name="level" value="1"><span>1</span></label>
+    <label><input type="radio" name="level" value="2"><span>2</span></label>
+    <label><input type="radio" name="level" value="3"><span>3</span></label>
+  </fieldset>
+  <form id="codeForm"><label for="code" data-t="code"></label><input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="9"><button data-t="openCode"></button></form>
+  <div class="end">
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </div>
+</header>
+<main>
+  <section id="monitor">
+    <div id="views">
+      <figure id="stubBox"><figcaption data-t="stubTitle"></figcaption><svg id="stub" viewBox="-114 -114 228 228" role="img"></svg></figure>
+      <figure id="imageBox"><figcaption id="imageName"></figcaption><canvas id="image" width="420" height="420" role="img"></canvas></figure>
+      <figure id="xrayBox"><figcaption><span data-t="xrayTitle"></span><output id="read"></output><span class="zoom" id="zoom" role="group"></span></figcaption>
+        <svg id="xray" viewBox="0 0 720 268" tabindex="0" role="img"></svg></figure>
+    </div>
+    <div id="rows"></div>
+  </section>
+  <section id="file"><h2 data-t="fileTitle"></h2><ol id="events"></ol><table id="stubs"></table><p id="fileNote"></p></section>
+  <section id="sheet">
+    <div id="task"></div>
+    <div id="move"><p id="status" role="status"></p><button type="button" id="next" data-t="next"></button></div>
+  </section>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="rulesTitle"></h3><ul id="rules"></ul>
+  <h3 data-t="resultsTitle"></h3>
+  <table id="results"></table>
+  <button type="button" id="clear" data-t="clear"></button>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="sourcesTitle"></h3><ul id="sources"></ul>
+  <h3><label for="theme" data-t="theme"></label></h3><select id="theme"></select>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script src="tool.js"></script>
+<script src="kit-text.js"></script>
+<script src="kit.js"></script>
+<script src="residue.js"></script>
+<script src="exercise.js"></script>
+<script src="draw.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

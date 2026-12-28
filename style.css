@@ -1,0 +1,143 @@
+/* An electron microscope at night: a black monitor with an amber spectrum, next to a paper answer sheet on an aluminium desk. */
+@font-face { font-family:Barlow; src:url(barlow-400.woff2) format('woff2'); font-weight:400; font-display:swap }
+@font-face { font-family:Barlow; src:url(barlow-600.woff2) format('woff2'); font-weight:600; font-display:swap }
+:root { color-scheme:light dark;
+  --desk:light-dark(#c3c9cc,#1b1e21); --paper:light-dark(#fff,#282c30); --ink:light-dark(#16191c,#eceeef); --dim:light-dark(#51595f,#abb3b9); --rule:light-dark(#cbd1d5,#464d53);
+  --screen:#0b0d10; --glow:#ffb52e; --glow-ink:#1d1300; --on:#f3f1ea; --off:#aeb3b6; --panel:#1e2226; --mark:#6fd6ff;
+  --press:light-dark(#fff0cf,#4a3a14); --focus:light-dark(#0a5fc2,#8cc4ff);
+  --good:light-dark(#0a6640,#7fdcab); --bad:light-dark(#b01e2e,#ff9f9c) }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; min-height:100dvh; display:flex; flex-direction:column; background:var(--desk); color:var(--ink); font:400 1.125rem/1.4 Barlow,"Arial Narrow",system-ui,sans-serif }
+h1, h2, h3, p, ul, ol, figure { margin:0 }
+h1 { font-size:1.6rem; font-weight:600; line-height:1.1 }
+h2 { font-size:1.3rem; font-weight:600; line-height:1.2 }
+h3 { font-size:1.125rem; font-weight:600 }
+a { color:inherit }
+button, select, input[type=text] { font:inherit; min-height:44px; padding:.3rem .9rem; border:1px solid var(--dim); border-radius:5px; background:var(--paper); color:var(--ink) }
+button, select { cursor:pointer }
+button:hover:not(:disabled) { background:var(--press) }
+button:disabled { cursor:default }
+.act { background:var(--glow); color:var(--glow-ink); border-color:#8a5c00; font-weight:600 }
+.act:hover:not(:disabled) { background:#ffcb6b }
+.act:disabled { opacity:.5 }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center }
+.dim { color:var(--dim) }
+.good { color:var(--good); font-weight:600 }
+.bad { color:var(--bad); font-weight:600 }
+.check { display:flex; gap:.5rem; align-items:center; min-height:44px; cursor:pointer }
+.check input { width:1.2rem; height:1.2rem }
+
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.5rem 1.2rem; background:var(--press) }
+#update p { flex:1 1 18rem }
+header { display:flex; flex-wrap:wrap; gap:.5rem 1.4rem; align-items:center; padding:.7rem 1.2rem }
+nav { display:flex; gap:.2rem }
+nav button { border-color:transparent; background:transparent }
+nav button[aria-current=true] { background:var(--screen); color:var(--glow); font-weight:600 }
+fieldset { border:0; margin:0; padding:0; display:flex; align-items:center; min-width:0 }
+legend { float:left; padding:0 .6rem 0 0 }
+fieldset label { position:relative; cursor:pointer }
+fieldset input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer }
+fieldset span { display:grid; place-content:center; width:44px; height:44px; border:1px solid var(--dim); margin-left:-1px; background:var(--paper) }
+fieldset input:checked + span { background:var(--screen); color:var(--glow); font-weight:600 }
+fieldset input:focus-visible + span { outline:3px solid var(--focus); outline-offset:2px; position:relative; z-index:1 }
+#codeForm { display:flex; gap:.5rem; align-items:center }
+#code { width:6.4rem; font-variant-numeric:tabular-nums }
+header .end { margin-left:auto; display:flex; gap:.4rem }
+
+main { flex:1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(21rem,1fr); gap:1.2rem; padding:0 1.2rem 1.2rem; align-items:start }
+#monitor { background:var(--screen); color:var(--on); border-radius:12px; border:10px solid var(--panel); padding:.6rem .9rem .9rem }
+#views { display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem 1rem; justify-items:center }
+#monitor figure { width:100% }
+#imageBox { max-width:min(26rem,calc(100dvh - 27rem)); min-width:15rem }
+#monitor.sample #views { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#monitor.sample #imageBox, #monitor.sample #stubBox { max-width:17rem; min-width:0 }
+#monitor.sample #xrayBox { grid-column:1 / -1 }
+figcaption { display:flex; align-items:center; gap:1rem; min-height:32px }
+#read { margin-left:auto; color:var(--mark); font-variant-numeric:tabular-nums }
+canvas, #monitor svg { display:block; width:100%; height:auto }
+#xray { cursor:crosshair; touch-action:pan-y }
+.zoom { display:flex }
+.zoom button { background:var(--screen); color:var(--on); border-color:var(--off); border-radius:0; margin-left:-1px; padding:.2rem .6rem; min-width:44px }
+.zoom button:hover:not(:disabled) { background:#333a40 }
+.zoom button[aria-pressed=true] { background:var(--glow); color:var(--glow-ink); font-weight:600 }
+.fill { fill:var(--glow); opacity:.32 }
+.line { fill:none; stroke:var(--glow); stroke-width:1.4px; vector-effect:non-scaling-stroke }
+.tick { stroke:var(--off) }
+.axis { fill:var(--off); font-size:15px; text-anchor:middle }
+.axis:last-of-type { text-anchor:end }
+.name { fill:var(--on); font-weight:600; font-size:16px; text-anchor:middle; paint-order:stroke; stroke:var(--screen); stroke-width:3px }
+.mark { stroke:var(--mark); stroke-width:1.6px; vector-effect:non-scaling-stroke }
+.name.on { fill:var(--mark) }
+.cursor { stroke:var(--mark); stroke-width:1px; stroke-dasharray:3 3; fill:none }
+.metal { fill:#8d969c } .tape { fill:#17191b }
+.dot { fill:#a9a99f } .dot.on { fill:var(--glow) }
+#rows { margin-top:.6rem }
+#rows p { color:var(--off); margin-bottom:.4rem }
+#rows div { display:grid; grid-template-columns:repeat(auto-fill,minmax(17rem,1fr)); gap:.35rem }
+#rows button { display:grid; grid-template-columns:2.6rem minmax(0,1fr) auto; gap:.5rem; align-items:center; text-align:left; background:var(--panel); color:var(--on); border-color:transparent }
+#rows button:hover { background:#333a40 }
+#rows button[aria-pressed=true] { border-color:var(--glow); box-shadow:inset 0 0 0 1px var(--glow) }
+#rows b { color:var(--glow); font-weight:600; text-align:right; font-variant-numeric:tabular-nums }
+#rows small { color:var(--off); font-size:1rem }
+
+#file, #sheet { background:var(--paper); border-radius:5px; padding:1.1rem 1.3rem 1.3rem }
+#file { display:grid; gap:1rem }
+#events { list-style:none; padding:0 }
+#events li { display:grid; grid-template-columns:4rem minmax(0,1fr); padding:.4rem 0; border-top:1px solid var(--rule) }
+time { font-weight:600; font-variant-numeric:tabular-nums }
+table { border-collapse:collapse }
+#stubs { width:100% }
+caption { text-align:left; font-weight:600; padding-bottom:.4rem }
+#stubs th, #stubs td { text-align:right; padding:.45rem .4rem; border-top:1px solid var(--rule); font-weight:400; vertical-align:bottom }
+#stubs th:first-child { text-align:left; padding-left:0 }
+#stubs thead th { font-weight:600; line-height:1.15 }
+#stubs td { font-weight:600; font-variant-numeric:tabular-nums; font-size:1.25rem }
+#stubs td.zero { font-weight:400; color:var(--dim) }
+#fileNote { color:var(--dim) }
+
+#sheet { display:grid; gap:1.3rem }
+#task { display:grid; gap:1.4rem }
+.cell { display:grid; gap:.55rem; justify-items:start }
+.cell p { max-width:40rem }
+.answers { display:flex; flex-wrap:wrap; gap:.4rem }
+.answers button { line-height:1.2; text-align:left }
+.elements { display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:.35rem; width:100% }
+.elements button { padding:0; font-weight:600 }
+#sheet [aria-pressed=true] { background:var(--press); box-shadow:inset 0 0 0 2px var(--ink); font-weight:600 }
+#sheet button.right { background:var(--good); color:light-dark(#fff,#0b2418); border-color:var(--good); font-weight:600 }
+#sheet button.wrong { color:var(--bad); border:2px solid var(--bad); text-decoration:line-through }
+#task button:disabled:not(.right,.wrong,.act) { color:var(--dim); border-color:var(--rule) }
+.statement { display:grid; gap:.45rem; width:100%; padding-top:.7rem; border-top:1px solid var(--rule) }
+.why { color:var(--dim) }
+#move { display:flex; justify-content:flex-end; align-items:center; gap:1rem }
+
+dialog { border:0; border-radius:8px; padding:1.4rem 1.6rem; max-width:min(46rem,94vw); max-height:92dvh; color:var(--ink); background:var(--paper) }
+dialog::backdrop { background:rgba(5,8,10,.7) }
+dialog h3 { margin:1.2rem 0 .3rem }
+dialog ul { padding-left:1.2rem }
+dialog li { margin:.25rem 0 }
+dialog form { margin-top:1.2rem }
+#results { margin-bottom:.6rem }
+#results th, #results td { text-align:left; font-weight:400; padding:.3rem 1.2rem .3rem 0; border-bottom:1px solid var(--rule) }
+
+@media (max-width:899px) {
+  header { padding:.6rem .8rem; gap:.4rem .7rem }
+  header .end { order:-1 }
+  h1 { order:-2; flex:1; font-size:1.3rem }
+  nav { width:100% }
+  nav button { flex:1; padding:.3rem .4rem }
+  #codeForm { margin-left:auto }
+  #codeForm label { position:absolute; clip-path:inset(50%) }
+  #code { width:5.7rem; padding:.3rem .5rem }
+  #codeForm button { padding:.3rem .6rem }
+  main { grid-template-columns:minmax(0,1fr); padding:0; gap:0 }
+  #monitor { border-width:6px 0; border-radius:0; padding:.4rem .7rem .7rem }
+  #imageBox { max-width:18rem }
+  #file, #sheet { border-radius:0; padding:1rem }
+  #file { border-bottom:10px solid var(--desk) }
+}
+@media (max-width:699px) { .axis { font-size:27px } .name { font-size:28px } figcaption { gap:.5rem; line-height:1.15 } }
