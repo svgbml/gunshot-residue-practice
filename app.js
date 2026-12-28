@@ -126,6 +126,7 @@ function renderResults() {
   const all = recall('results', {}), rows = ['elements', 'group', 'caution', 'countA', 'countB', 'source', 'reading', 'route', 'beyond'].filter((k) => all[k]);
   $('results').replaceChildren(...(rows.length ? rows.map((k) => el('tr', {}, el('th', { scope: 'row' }, t('r_' + k)), el('td', {}, t('ofTotal', { n: num(all[k][1]), total: num(all[k][0]) })))) : [el('tr', {}, el('td', {}, t('noResults')))]));
   $('clear').hidden = !rows.length;
+  showProgress($('results'), rows.map((k) => [...bothNames('r_' + k), all[k][1], all[k][0]]));
 }
 function render() {
   document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-current', b.dataset.mode === mode));
